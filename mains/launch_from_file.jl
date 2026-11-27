@@ -36,9 +36,12 @@ function main()
     files = [
             # "data/DIV0_Nav1p8_2D",
             # "data/DIV7_Nav1p7_2D",
-            "data/DIV0",
-            "data/DIV7",
-            "data/PrjN"
+            # "data/DIV0",
+            # "data/DIV7",
+            # "data/PrjN",
+            # "data/DIV7_NaV1p7_amplified",
+            "data/DIV7_Lido",
+            "data/DIV0_Lido"
             ]
 
     for file in files

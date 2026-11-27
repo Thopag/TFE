@@ -13,16 +13,16 @@ function main()
 
     # -------- Stimulation -------- #
  
-    duration = 2000.0      # ms
+    duration = 500.0      # ms
     stim_on = 300.0        # ms
-    stim_length = 1400.0   # ms
+    stim_length = duration- 300.0 #1400.0   # ms
 
-    amp = 45.0
+    amp = 100.0
 
     # -------- File name -------- #
 
     file = "$(DIV)_default"
-    #file = "data/$(DIV)"
+    #file = "data/$(DIV)_Lido"
 
     # -------- Launching options -------- #
 
@@ -63,7 +63,7 @@ function main()
     if launch_simulations
         VEC_p_model = f_1D.VEC_p_model
 
-        VEC_p_model = [VEC_p_model[1]]
+        #VEC_p_model = [VEC_p_model[2]]
         make_simulations(VEC_p_model, u0, duration, f_1D.VEC_label, DIV, with_nociceptor, with_projection_neuron; file_prefix = file)
     end
     if launch_1D

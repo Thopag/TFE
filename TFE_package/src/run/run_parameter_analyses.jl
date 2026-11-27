@@ -26,7 +26,7 @@ function print_I_rheo_I_s(VEC_amp, VEC_pattern, label)
         println("Rheobase for [$(label)] : [nothing]")
     end
 
-    indice = findfirst(x -> x >= 4, VEC_pattern)
+    indice = findfirst(x -> x >= 3, VEC_pattern)
     if !isnothing(indice)
         println("Spiking apperance for [$(label)] : [$(VEC_amp[indice])]")
     else
@@ -86,7 +86,8 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
 
     # ----- INIT PLOTS ----- #
 
-    m_size = 1.5
+    m_size = 1.25
+    l_thick = 1.5
     size = (400, 250)
     xticks = VEC_amp[1]:50:VEC_amp[end]
     
@@ -94,7 +95,7 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     # p_sust_freqs   = plot(xlabel="Stimulation (pA)", ylabel= "Sust Frequency (Hz)" , xticks=xticks, size=size)
 
     p_peaks      = plot(xlabel="Stimulation (pA)", ylabel= "Peak count (-)" , xticks=xticks, size=size)
-    p_both_freqs = plot(xlabel="Stimulation (pA)", ylabel= "Frequency (Hz)" , xticks=xticks, size=size)
+    p_both_freqs = plot(xlabel="Stimulation (pA)", ylabel= "Frequency (Hz)" , xticks=xticks, size=size) #, ylims=(-3.0, 260.0), yticks=0.0:50.0:250.0)
     p_height     = plot(xlabel="Stimulation (pA)", ylabel= "Height (mV)"    , xticks=xticks, size=size)
     p_width      = plot(xlabel="Stimulation (pA)", ylabel= "Width (ms)"     , xticks=xticks, size=size)
 
@@ -114,12 +115,13 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     M_first_w    = data.M_first_peak_w
     M_init_freq  = data.M_init_freq
     M_sust_freq  = data.M_sust_freq
+    M_mean_freq  = data.M_mean_freq
     M_peak_count = data.M_peak_count
     M_pattern    = data.M_pattern
 
     j = 0
-    for (i,(VEC_first_h, VEC_first_w, VEC_init_freq, VEC_sust_freq, VEC_peak_count, VEC_pattern, label)) in 
-                        enumerate(zip(eachcol(M_first_h), eachcol(M_first_w), eachcol(M_init_freq), eachcol(M_sust_freq), eachcol(M_peak_count), eachcol(M_pattern), VEC_label))
+    for (i,(VEC_first_h, VEC_first_w, VEC_init_freq, VEC_sust_freq, VEC_mean_freq, VEC_peak_count, VEC_pattern, label)) in 
+                        enumerate(zip(eachcol(M_first_h), eachcol(M_first_w), eachcol(M_init_freq), eachcol(M_sust_freq), eachcol(M_mean_freq), eachcol(M_peak_count), eachcol(M_pattern), VEC_label))
 
         pattern_color = colors_list[VEC_pattern .+ 1]
 
@@ -127,13 +129,16 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
             j += 1
             c = VEC_color[j]
 
+            print_I_rheo_I_s(VEC_amp, VEC_pattern, label)
+
             plot!(p_height      , VEC_amp, VEC_first_h    , marker=:circle, markersize=m_size, linealpha=0.6, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
             plot!(p_width       , VEC_amp, VEC_first_w    , marker=:circle, markersize=m_size, linealpha=0.6, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
             plot!(p_peaks       , VEC_amp, VEC_peak_count , marker=:circle, markersize=m_size, linealpha=1.0, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
 
-            plot!(p_both_freqs  , VEC_amp, VEC_init_freq  , marker=:circle, markersize=m_size, linealpha=0.8, markeralpha=0.8, label=label, markerstrokewidth = 0.0, color = :darkblue, markercolor = :match)
-            plot!(p_both_freqs  , VEC_amp, VEC_sust_freq  , marker=:circle, markersize=m_size, linealpha=0.8, markeralpha=0.8, label=label, markerstrokewidth = 0.0, color = :darkred, markercolor = :match)
-        
+            plot!(p_both_freqs  , VEC_amp, VEC_init_freq  , marker=:circle, markersize=m_size, linealpha=0.8, markeralpha=0.5, label=label, markerstrokewidth = 0.0, color = :darkblue, markercolor = :match, lw=l_thick)
+            plot!(p_both_freqs  , VEC_amp, VEC_sust_freq  , marker=:circle, markersize=m_size, linealpha=0.8, markeralpha=0.5, label=label, markerstrokewidth = 0.0, color = :darkred, markercolor = :match, lw=l_thick)
+            plot!(p_both_freqs  , VEC_amp, VEC_mean_freq  , marker=:circle, markersize=m_size, linealpha=0.7, markeralpha=0.5, label=label, markerstrokewidth = 0.0, color = :black, markercolor = :match, lw=l_thick)
+
             # plot!(p_init_freqs  , VEC_amp, VEC_init_freq  , marker=:circle, markersize=m_size, linealpha=1.0, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
             # plot!(p_sust_freqs  , VEC_amp, VEC_sust_freq  , marker=:circle, markersize=m_size, linealpha=1.0, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
 
@@ -147,11 +152,11 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     # savefig(p_sust_freqs, "plots/default/$(file_prefix)_sust_freq.svg")
 
     #savefig(p_peaks, "plots/default/$(file_prefix)_peaks-curve.svg")
-    savefig(p_both_freqs, "plots/default/$(file_prefix)_both_freq.svg")
+    # savefig(p_both_freqs, "plots/default/$(file_prefix)_all_freqs.svg")
     # savefig(p_height, "plots/default/$(file_prefix)_first_height.svg")
     # savefig(p_width, "plots/default/$(file_prefix)_first_width.svg")
 
-    #savefig(p_pattern, "plots/default/$(file_prefix)_pattern.svg")
+    savefig(p_pattern, "plots/default/$(file_prefix)_pattern.svg")
 
     return
 end
@@ -164,12 +169,14 @@ function plot_parameter_analyses(results::AnalyseResults, f_1D::File1D; file_pre
     VEC_amp = results.VEC_amp
 
     if !isnothing(results.nociceptor)
+        println("----- nociceptor -----")
         plot_data_analyse(results.nociceptor, VEC_label, VEC_amp, inter_axe_label, "$(file_prefix)_nociceptor")
     else
         println("(plot_parameter_analyses) No nociceptor")
     end
 
     if !isnothing(results.projection_neuron)
+        println("----- projection neuron -----")
         plot_data_analyse(results.projection_neuron, VEC_label, VEC_amp, inter_axe_label, "$(file_prefix)_projection_neuron")
     else
         println("(plot_parameter_analyses) No projection neuron")

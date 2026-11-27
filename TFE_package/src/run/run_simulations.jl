@@ -21,7 +21,7 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
         n = p_model.nociceptor
         n_current = retrieve_nociceptor_currents(sol_n, p_model)
 
-        init_freq, sust_freq, pattern = get_firing_pattern(t_spikes, p_model.stimulation.off)
+        mean_freq, init_freq, sust_freq, pattern = get_firing_pattern(t_spikes, p_model.stimulation.off)
         println("DRG neuron init frequency: $(init_freq) - sustained frequency: $(sust_freq) - pattern: $(pattern)")
 
         voltage = 2
@@ -36,35 +36,93 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
         if instant_freq != 0
             t_spikes = sol_n.t_spikes
             freqs = instant_freqs(t_spikes)
-            ylabel!(plt[instant_freq], "Instant freq (Hz)") #, ylims=(10,40))
+            ylabel!(plt[instant_freq], "Instant freq (Hz)")
 
             plot!(plt[instant_freq], t_spikes[1:end-1], freqs, color = something(color, :black), label="", marker=:circle, markersize=3, markerstrokecolor = :match, markerstrokewidth = 0.0)
-            hline!(plt[instant_freq], [init_freq], color = :red, label="f_init")
-            hline!(plt[instant_freq], [sust_freq], color = :blue, label="f_sust")
+            # hline!(plt[instant_freq], [init_freq], color = :red, label="f_init")
+            # hline!(plt[instant_freq], [sust_freq], color = :blue, label="f_sust")
         end
 
-        current_space = 3
+        current_space = 0
         if current_space != 0 
             VEC_Iion = [n_current.INaV1p3, n_current.INaV1p7, n_current.INaV1p8, n_current.IK_dr, n_current.IK_M, n_current.IK_AHP, n_current.ILeak]
             Iion_labels = ["INaV1p3","INaV1p7","INaV1p8","IK_dr","IK_M","IK_AHP","ILeak"]
             Iion_colors = [:blue, :red, :green, :orange, :purple, :brown, :grey]
 
-            add_current_space(plt[current_space], plt[current_space+1], t, VEC_Iion, Iion_colors, Iion_labels)
+            # VEC_Iion = [n_current.INaV1p3, n_current.INaV1p7, n_current.INaV1p8, n_current.IK_dr .+ n_current.IK_M .+ n_current.IK_AHP, n_current.ILeak]
+            # Iion_labels = ["INaV1p3","INaV1p7","INaV1p8","IK","ILeak"]
+            # Iion_colors = [:blue, :red, :green, :orange, :grey]
+
+            add_current_space(plt[current_space], plt[current_space+1], plt[current_space+2], t, VEC_Iion, Iion_colors, Iion_labels)
         end
 
-        current = 0
+        current = 3
         if current != 0
-            alpha = 0.9
-            ylabel!(plt[current], "Current (µA/cm2)")
+            alpha = 0.6
+            ylabel!(plt[current], "I_Na + I_K (µA/cm2)", ylims=(-1.0,70.0))
 
-            plot!(plt[current], t, n_current.ILeak, color = :grey, label="ILeak", alpha=alpha)
+            # plot!(plt[current], t, n_current.ILeak, color = :grey, label="ILeak", alpha=alpha)
             # plot!(plt[current], t, n_current.INaV1p7, color = :red, label="INaV1p7", alpha=alpha)
-            # plot!(plt[current], t, n_current.INaV1p8, color = :green, label="INaV1p8", alpha=alpha)
+            # plot!(plt[current], t, .- n_current.INaV1p8, color = something(color, :green), label="", alpha=alpha)
             # plot!(plt[current], t, n_current.INaV1p3, color = :blue, label="INaV1p3", alpha=alpha)
 
-            plot!(plt[current], t, n_current.IK_dr, color = :orange, label="IK_dr", alpha=alpha)
-            plot!(plt[current], t, n_current.IK_M, color = :purple, label="IK_M", alpha=alpha)
-            plot!(plt[current], t, n_current.IK_AHP, color = :brown, label="IK_AHP", alpha=alpha)
+            # plot!(plt[current], t, n_current.IK_dr, color = :orange, label="IK_dr", alpha=alpha)
+            # plot!(plt[current], t, n_current.IK_M, color = :purple, label="IK_M", alpha=alpha)
+            # plot!(plt[current], t, n_current.IK_AHP, color = :brown, label="IK_AHP", alpha=alpha)
+
+            IK = n_current.IK_AHP .+ n_current.IK_M .+ n_current.IK_dr
+            #plot!(plt[current], t, IK, color = something(color, :orange), label="", alpha=alpha, ls= :dot)
+            plot!(plt[current], t, abs.(n_current.INaV1p8 .+ IK), color = something(color, :cyan), label="", alpha=alpha)
+        end
+
+        gate = 4
+        if gate != 0
+            alpha = 0.9
+            ylabel!(plt[gate], "Opening K_AHP(-)")
+
+            # Nav1p3 = sol_n.h3 .* (sol_n.m3 .^ 3)
+            # plot!(plt[gate], t, Nav1p3, color = :blue, label="Nav1.3", alpha=alpha)
+
+            # Nav1p7 = sol_n.h7 .* (sol_n.m7 .^ 3)
+            # plot!(plt[gate], t, Nav1p7, color = :red, label="Nav1.7", alpha=alpha)
+
+            #Nav1p8 = sol_n.h8 .* (sol_n.m8 .^ 3)
+            #plot!(plt[gate], t, Nav1p8, color = something(color, :green), label="", alpha=alpha)
+
+            # ylabel!(plt[gate], "h8 (-)")
+            # plot!(plt[gate], t, sol_n.h8, color = something(color, :green), label="", alpha=alpha)
+            # plot!(plt[gate], t, TFE_package.h8_inf.(sol_n.V), color = something(color, :green), label="", alpha=alpha, ls=:dash)
+
+            # ylabel!(plt[gate+1], "m8 (-)")
+            # plot!(plt[gate+1], t, sol_n.m8, color = something(color, :green), label="", alpha=alpha)
+            # plot!(plt[gate+1], t, TFE_package.m8_inf.(sol_n.V), color = something(color, :green), label="", alpha=alpha, ls=:dash)
+
+            # ylabel!(plt[gate], "ldr (-)")
+            # plot!(plt[gate], t, sol_n.ldr, color = something(color, :orange), label="", alpha=alpha)
+            # plot!(plt[gate], t, TFE_package.ldr_inf.(sol_n.V), color = something(color, :orange), label="", alpha=alpha, ls=:dash)
+
+            ylabel!(plt[gate], "Activation K_dr (-)")
+            plot!(plt[gate], t, sol_n.ndr, color = something(color, :orange), label="", alpha=alpha)
+            #plot!(plt[gate], t, TFE_package.ndr_inf.(sol_n.V), color = something(color, :orange), label="", alpha=alpha, ls=:dash)
+
+            # Kdr = sol_n.ldr .* (sol_n.ndr .^ 3)
+            # plot!(plt[gate], t, sol_n.ndr, color = something(color, :orange), label="", alpha=alpha)
+
+            # KAHP = sol_n.zAHP
+            # plot!(plt[gate], t, KAHP, color = something(color, :brown), label="", alpha=alpha)
+
+            ylabel!(plt[gate+1], "Activation K_M (-)")
+            plot!(plt[gate+1], t, sol_n.nM, color = something(color, :purle), label="", alpha=alpha)
+        end
+
+        dV_dt = 0
+        if dV_dt != 0
+            Iion = n_current.INaV1p3 .+ n_current.INaV1p7 .+ n_current.INaV1p8 .+ n_current.IK_dr .+ n_current.IK_M .+ n_current.IK_AHP .+ n_current.ILeak
+            alpha = 0.6
+        
+            ylabel!(plt[dV_dt], "dV_dt", ylims=(-1, 10))
+
+            plot!(plt[dV_dt], t, (n_current.Iext .- Iion) ./ n.C, color = something(color, :black), label="", alpha=alpha)
         end
     end
 
@@ -111,11 +169,11 @@ function make_simulations(VEC_p_model, u0, duration, VEC_label, DIV, with_nocice
     println("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
     println("")
 
-    n_fig = 4
+    n_fig = 5
     size = (400, 175*n_fig)
 
-    xlimits = (0.0, duration)
-    xticks = :native #[300.0, 2000.0]
+    xlimits = (300.0, duration)
+    xticks = :native #[300.0, duration]
     # x_label_size = 9
     # x_tick_size = 9
     
@@ -153,7 +211,7 @@ function make_simulations(VEC_p_model, u0, duration, VEC_label, DIV, with_nocice
         println("----------------------------------------") 
     end
 
-    savefig(plt, "plots/simulation/$(file_prefix).svg")
+    savefig(plt, "plots/simulation/$(file_prefix).pdf")
     return
 end
 

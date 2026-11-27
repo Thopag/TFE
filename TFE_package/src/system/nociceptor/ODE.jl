@@ -32,6 +32,11 @@ function nociceptor_state(du,u,p;Iext= 0.0, Inoise=0.0)
     nM      = u[10]
     zAHP    = u[11]
 
+    # if V > 30.0
+    #     u[1] = 30.0
+    #     V = 30.0
+    # end
+
     # --- currents --- #
 
     Iion = 0.0

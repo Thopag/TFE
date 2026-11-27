@@ -72,14 +72,15 @@ function get_firing_pattern(t_spikes, end_stim)
     t_frontier = 450
     freqs = instant_freqs(t_spikes)
     f_init, f_sust = get_init_and_sustaine_freq(t_spikes, freqs, t_frontier)
+    f_mean = mean(freqs)
 
     n_peak = length(t_spikes)
     if n_peak == 0
         pattern = 0
-        return f_init, f_sust, pattern
+        return f_mean, f_init, f_sust, pattern
     elseif n_peak == 1
         pattern = 1
-        return f_init, f_sust, pattern
+        return f_mean, f_init, f_sust, pattern
     end
 
     # Do not verify if length freq > 0
@@ -90,7 +91,7 @@ function get_firing_pattern(t_spikes, end_stim)
     else
         pattern = 2
     end
-    return f_init, f_sust, pattern
+    return f_mean, f_init, f_sust, pattern
 end
 
 # --------- I rheobase ---------- #
@@ -124,7 +125,7 @@ function is_single_spike(amp, p_model, u0, duration)
     i_p_model = from_model_parameter(p_model; stimulation=i_stim)
     sol_n, _, _ = nociceptor_simulation(u0, (0.0, duration), i_p_model)
 
-    _, _, pattern = get_firing_pattern(sol_n.t_spikes, i_stim.off)
+    _, _, _, pattern = get_firing_pattern(sol_n.t_spikes, i_stim.off)
     if (pattern >= 1)
         return true
     else
@@ -149,7 +150,7 @@ function is_spiking(amp, p_model, u0, duration)
     i_p_model = from_model_parameter(p_model; stimulation=i_stim)
     sol_n, _, _ = nociceptor_simulation(u0, (0.0, duration), i_p_model)
 
-    _, _, pattern = get_firing_pattern(sol_n.t_spikes, i_stim.off)
+    _, _, _, pattern = get_firing_pattern(sol_n.t_spikes, i_stim.off)
     if (pattern == 3)
         return true
     else

@@ -4,6 +4,7 @@ struct AnalyseData
     M_first_peak_w::Matrix{Float32}
     M_init_freq::Matrix{Float32}
     M_sust_freq::Matrix{Float32}
+    M_mean_freq::Matrix{Float32}
     M_peak_count::Matrix{Int}
     M_pattern::Matrix{Int}
 end
@@ -22,10 +23,11 @@ function analyse_data(n_row, n_col)
     M_first_peak_w = Matrix{Float32}(undef, n_row, n_col)
     M_init_freq = Matrix{Float32}(undef, n_row, n_col)
     M_sust_freq = Matrix{Float32}(undef, n_row, n_col)
+    M_mean_freq = Matrix{Float32}(undef, n_row, n_col)
     M_peak_count = Matrix{Int}(undef, n_row, n_col)
     M_pattern = Matrix{Int}(undef, n_row, n_col)
 
-    return AnalyseData(M_first_peak_h, M_first_peak_w, M_init_freq, M_sust_freq, M_peak_count, M_pattern)
+    return AnalyseData(M_first_peak_h, M_first_peak_w, M_init_freq, M_sust_freq, M_mean_freq, M_peak_count, M_pattern)
 end
 
 function analyse_result(VEC_amp, VEC_p_model, with_nociceptor, with_projection_neuron)
@@ -50,10 +52,10 @@ function analyse(sol, stim)
     t_spike = sol.t_spikes
 
     first_h, first_w = get_first_peak_height_and_width(sol.t, sol.V)
-    init_freq, sust_freq, pattern = get_firing_pattern(t_spike, stim.off)
+    mean_freq, init_freq, sust_freq, pattern = get_firing_pattern(t_spike, stim.off)
     n_peak = length(t_spike)
 
-    return first_h, first_w, init_freq, sust_freq, n_peak, pattern
+    return first_h, first_w, init_freq, sust_freq, mean_freq, n_peak, pattern
 end
 
 function make_analyse(amps_p_model, u0, i::Int, results::AnalyseResults; duration = 1700.0)
@@ -70,24 +72,26 @@ function make_analyse(amps_p_model, u0, i::Int, results::AnalyseResults; duratio
 
         if !isnothing(sol_n)
             # Compute wanted features for nociceptor
-            first_h, first_w, init_freq, sust_freq, n_peak, pattern = analyse(sol_n, stim)
+            first_h, first_w, init_freq, sust_freq, mean_freq, n_peak, pattern = analyse(sol_n, stim)
 
             results.nociceptor.M_first_peak_h[j, i]      = first_h
             results.nociceptor.M_first_peak_w[j, i]      = first_w
             results.nociceptor.M_init_freq[j, i]         = init_freq
             results.nociceptor.M_sust_freq[j, i]         = sust_freq
+            results.nociceptor.M_mean_freq[j, i]         = mean_freq
             results.nociceptor.M_peak_count[j, i]        = n_peak
             results.nociceptor.M_pattern[j, i]           = pattern
         end
 
         if !isnothing(sol_pn)
             # Compute wanted features for projection neuron
-            first_h, first_w, init_freq, sust_freq, n_peak, pattern = analyse(sol_pn, stim)
+            first_h, first_w, init_freq, sust_freq, mean_freq, n_peak, pattern = analyse(sol_pn, stim)
 
             results.projection_neuron.M_first_peak_h[j, i]      = first_h
             results.projection_neuron.M_first_peak_w[j, i]      = first_w
             results.projection_neuron.M_init_freq[j, i]         = init_freq
             results.projection_neuron.M_sust_freq[j, i]         = sust_freq
+            results.projection_neuron.M_mean_freq[j, i]         = mean_freq
             results.projection_neuron.M_peak_count[j, i]        = n_peak
             results.projection_neuron.M_pattern[j, i]           = pattern
         end

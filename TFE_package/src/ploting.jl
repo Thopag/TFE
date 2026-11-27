@@ -57,41 +57,56 @@ function compute_in_out_Iions(Iion_s)
     ## Compute in and out currents vector for each "complete" current vector in soma
     VEC_Iion_in = []
     VEC_Iion_out = []
+    VEC_Iion_all = []
     for i in eachindex(Iion_s)
         Iion_in = zeros(size(Iion_s[i]))
         Iion_in[Iion_s[i].<0]  .= Iion_s[i][Iion_s[i].<0] #Negative current is inward
     
         Iion_out = zeros(size(Iion_s[i])) 
         Iion_out[Iion_s[i].>0] .= Iion_s[i][Iion_s[i].>0] #Positive current is outward
+
+        Iion_all = zeros(size(Iion_s[i])) 
+        Iion_all = abs.(Iion_in) .+ abs.(Iion_out)
+
         push!(VEC_Iion_in,Iion_in)
         push!(VEC_Iion_out,Iion_out)
+        push!(VEC_Iion_all,Iion_all)
     end
     
     ## Compute total in and out currents in soma 
     sum_Iion_in = sum(VEC_Iion_in) #[µA/cm²] 
-    sum_Iion_out = sum(VEC_Iion_out) #[µA/cm²] 
+    sum_Iion_out = sum(VEC_Iion_out) #[µA/cm²]
+    sum_Iion_all = sum(VEC_Iion_all) #[µA/cm²] 
 
     ## Convert the 0 to avoid NaN in the further ratio computation
     replace!(sum_Iion_in, 0.0 => 1e-6)
     replace!(sum_Iion_out, 0.0 => 1e-6)
+    replace!(sum_Iion_all, 0.0 => 1e-6)
 
-    return VEC_Iion_in, VEC_Iion_out, sum_Iion_in, sum_Iion_out
+    return VEC_Iion_in, VEC_Iion_out, VEC_Iion_all, sum_Iion_in, sum_Iion_out, sum_Iion_all
 end
 
-function add_in_out_ratios(plt_in, plt_out, t, VEC_Iion_in, sum_Iion_in, VEC_Iion_out, sum_Iion_out, Iion_colors, Iion_labels)
+function add_in_out_ratios(plt_in, plt_out, plt_all, t, VEC_Iion_in, sum_Iion_in, VEC_Iion_out, sum_Iion_out, VEC_Iion_all, sum_Iion_all, Iion_colors, Iion_labels)
 
     add_in = false
     if !isnothing(plt_in)
         add_in = true
         plot!(plt_in, ylabel="% in", grid=:none)
-        plot!(plt_in, legend=:topleft, fontfamily="Computer Modern")
+        plot!(plt_in, legend=:topright, fontfamily="Computer Modern")
     end
 
     add_out = false
     if !isnothing(plt_out)
         add_out = true
         plot!(plt_out, ylabel="% out", grid=:none)
-        plot!(plt_out, legend=:topleft, fontfamily="Computer Modern")
+        plot!(plt_out, legend=:topright, fontfamily="Computer Modern")
+    end
+
+    add_all = false
+    if !isnothing(plt_all)
+        add_all = true
+        plot!(plt_all, ylabel="% all", grid=:none)
+        plot!(plt_all, legend=:topright, fontfamily="Computer Modern")
     end
 
     sum_in_cumul = zeros(size(VEC_Iion_in[1]))
@@ -99,6 +114,9 @@ function add_in_out_ratios(plt_in, plt_out, t, VEC_Iion_in, sum_Iion_in, VEC_Iio
 
     sum_out_cumul = zeros(size(VEC_Iion_out[1]))
     previous_ratio_out_cumul = zeros(size(VEC_Iion_out[1]))
+
+    sum_all_cumul = zeros(size(VEC_Iion_all[1]))
+    previous_ratio_all_cumul = zeros(size(VEC_Iion_all[1]))
 
     for i in eachindex(VEC_Iion_in)
 
@@ -124,13 +142,24 @@ function add_in_out_ratios(plt_in, plt_out, t, VEC_Iion_in, sum_Iion_in, VEC_Iio
             end
             previous_ratio_out_cumul = ratio_out_cumul
         end
+
+        # -- all currents -- #
+        if add_all
+            sum_all_cumul = VEC_Iion_all[i] .+ sum_all_cumul
+            ratio_all_cumul = abs.( sum_all_cumul ./ sum_Iion_all )
+            ratio_all_i = abs.( VEC_Iion_all[i] ./ sum_Iion_all )
+            if maximum(ratio_all_i) > 1e-6
+                plot!(plt_all,t,ratio_all_cumul, fillrange=previous_ratio_all_cumul, fillcolor=Iion_colors[i], label=Iion_labels[i], lc=Iion_colors[i], fillalpha=0.95, ylims=(-0.03,1))
+            end
+            previous_ratio_all_cumul = ratio_all_cumul
+        end
     
     end
-    return plt_in, plt_out
+    return
 end
 
-function add_current_space(plt_in, plt_out, t, Iion_s, pal_Iion, lab_Ix)
-    VEC_Iion_in, VEC_Iion_out, sum_Iion_in, sum_Iion_out = compute_in_out_Iions(Iion_s)
-    add_in_out_ratios(plt_in, plt_out, t, VEC_Iion_in, sum_Iion_in, VEC_Iion_out, sum_Iion_out, pal_Iion, lab_Ix)
+function add_current_space(plt_in, plt_out, plt_all, t, Iion_s, pal_Iion, lab_Ix)
+    VEC_Iion_in, VEC_Iion_out, VEC_Iion_all, sum_Iion_in, sum_Iion_out, sum_Iion_all = compute_in_out_Iions(Iion_s)
+    add_in_out_ratios(plt_in, plt_out, plt_all, t, VEC_Iion_in, sum_Iion_in, VEC_Iion_out, sum_Iion_out, VEC_Iion_all, sum_Iion_all, pal_Iion, lab_Ix)
     return
 end

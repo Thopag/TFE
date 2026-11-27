@@ -32,14 +32,14 @@ function plot_data_current_plan(f_2D::File2D, results::CurrentPlanResults, data:
 
     # -- rheobase heatmap -- #
     cs_rheo = get(colorschemes[:nipy_spectral], range(0.15, 0.97, length=256))
-    cmap_rheo = cgrad(cs_rheo, 25, categorical = false, rev = true)
+    cmap_rheo = cgrad(cs_rheo, 40, categorical = true, rev = true)
     clip_rheo = (0.0, 100.0)
 
     plt_rheobase = make_heatmap(data.M_rheobase, x_values, y_values, x_label, y_label, clip_rheo, cmap_rheo)
 
     # -- spiking heatmap -- #
     cs_spiking = get(colorschemes[:rainbow1], range(0.0, 1.0, length=256))
-    cmap_spiking = cgrad(cs_spiking, 25, categorical = false, rev = true)
+    cmap_spiking = cgrad(cs_spiking, 40, categorical = true, rev = true)
     clip_spiking = (0.0, 300.0)
     
     plt_spiking = make_heatmap(data.M_spiking, x_values, y_values, x_label, y_label, clip_spiking, cmap_spiking)
@@ -58,12 +58,12 @@ function plot_data_current_plan(f_2D::File2D, results::CurrentPlanResults, data:
 
     plt_rheo_w = make_heatmap(data.M_rheo_w, x_values, y_values, x_label, y_label, clip_rheo_w, cmap_rheo_w)
 
-    # -- spiking sustained freq heatmap -- #
-    cs_sust_freq = get(colorschemes[:darkrainbow], range(0.01, 0.99, length=256))
-    cmap_sust_freq = cgrad(cs_sust_freq, 25, categorical = false)
-    clip_sust_freq = :native
+    # -- spiking mean freq heatmap -- #
+    cs_mean_freq = get(colorschemes[:darkrainbow], range(0.01, 0.99, length=256))
+    cmap_mean_freq = cgrad(cs_mean_freq, 25, categorical = false)
+    clip_mean_freq = :native
 
-    plt_sust_freq = make_heatmap(data.M_s_sust_freq, x_values, y_values, x_label, y_label, clip_sust_freq, cmap_sust_freq)
+    plt_mean_freq = make_heatmap(data.M_s_mean_freq, x_values, y_values, x_label, y_label, clip_mean_freq, cmap_mean_freq)
 
     # Lido Traj
     if with_lido_traj
@@ -75,9 +75,9 @@ function plot_data_current_plan(f_2D::File2D, results::CurrentPlanResults, data:
 
     savefig(plt_rheobase, "plots/default/$(file_prefix)_rheobase_plan.svg")
     savefig(plt_spiking, "plots/default/$(file_prefix)_spiking_plan.svg")
-    savefig(plt_rheo_h, "plots/default/$(file_prefix)_rheo_height_plan.svg")
-    savefig(plt_rheo_w, "plots/default/$(file_prefix)_rheo_width_plan.svg")
-    #savefig(plt_sust_freq, "plots/default/$(file_prefix)_sustained_spiking_plan.svg")
+    # savefig(plt_rheo_h, "plots/default/$(file_prefix)_rheo_height_plan.svg")
+    # savefig(plt_rheo_w, "plots/default/$(file_prefix)_rheo_width_plan.svg")
+    #savefig(plt_mean_freq, "plots/default/$(file_prefix)_mean_spiking_plan.svg")
 end
 
 function plot_current_plan(f_2D::File2D, results::CurrentPlanResults; file_prefix = "default")

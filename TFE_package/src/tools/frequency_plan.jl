@@ -2,6 +2,7 @@
 struct FrequencyPlanData
     VEC_M_init_freq::Vector{Matrix{Float64}}
     VEC_M_sust_freq::Vector{Matrix{Float64}}
+    VEC_M_mean_freq::Vector{Matrix{Float64}}
     VEC_M_pattern::Vector{Matrix{Int}}
 end
 
@@ -15,8 +16,9 @@ function frequency_plan_data(L, n_row, n_col)
 
     VEC_M_init_freq = [fill(NaN, n_row, n_col) for _ in 1:L]
     VEC_M_sust_freq = [fill(NaN, n_row, n_col) for _ in 1:L]
+    VEC_M_mean_freq = [fill(NaN, n_row, n_col) for _ in 1:L]
     VEC_M_pattern = [fill(-1, n_row, n_col) for _ in 1:L]
-    return FrequencyPlanData(VEC_M_init_freq, VEC_M_sust_freq, VEC_M_pattern)
+    return FrequencyPlanData(VEC_M_init_freq, VEC_M_sust_freq, VEC_M_mean_freq, VEC_M_pattern)
 end
 
 function frequency_plan_result(VEC_amp, M_p_model, with_nociceptor, with_projection_neuron)
@@ -50,20 +52,22 @@ function add_freq(VEC_amp, p_model, u0, i::Int, j::Int, results::FrequencyPlanRe
         sol_n, sol_pn, sol_s = simulation(u0, (0.0, duration), new_p_model)
 
         if !isnothing(sol_n)
-            init_freq, sust_freq, pattern = get_firing_pattern(sol_n.t_spikes, new_stim.off)
+            mean_freq, init_freq, sust_freq, pattern = get_firing_pattern(sol_n.t_spikes, new_stim.off)
             results.nociceptor.VEC_M_pattern[k][i, j] = pattern
             if pattern != 0
                 results.nociceptor.VEC_M_init_freq[k][i, j] = init_freq
                 results.nociceptor.VEC_M_sust_freq[k][i, j] = sust_freq
+                results.nociceptor.VEC_M_mean_freq[k][i, j] = mean_freq
             end
         end
 
         if !isnothing(sol_pn)
-            init_freq, sust_freq, pattern = get_firing_pattern(sol_pn.t_spikes, new_stim.off)
+            mean_freq, init_freq, sust_freq, pattern = get_firing_pattern(sol_pn.t_spikes, new_stim.off)
             results.projection_neuron.VEC_M_pattern[k][i, j] = pattern
             if pattern != 0
                 results.projection_neuron.VEC_M_init_freq[k][i, j] = init_freq
                 results.projection_neuron.VEC_M_sust_freq[k][i, j] = sust_freq
+                results.projection_neuron.VEC_M_mean_freq[k][i, j] = mean_freq
             end
         end
     end

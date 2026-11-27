@@ -7,6 +7,7 @@ struct CurrentPlanData
     M_rheo_w::Matrix{Float64}
     M_s_init_freq::Matrix{Float64}
     M_s_sust_freq::Matrix{Float64}
+    M_s_mean_freq::Matrix{Float64}
 end
 
 struct CurrentPlanResults
@@ -23,8 +24,9 @@ function current_plan_data(n_row, n_col)
     M_rheo_w = fill(NaN64, n_row, n_col)
     M_s_init_freq = fill(NaN64, n_row, n_col)
     M_s_sust_freq = fill(NaN64, n_row, n_col)
+    M_s_mean_freq = fill(NaN64, n_row, n_col)
 
-    return CurrentPlanData(M_rheobase, M_spiking, M_rheo_h, M_rheo_w, M_s_init_freq, M_s_sust_freq)
+    return CurrentPlanData(M_rheobase, M_spiking, M_rheo_h, M_rheo_w, M_s_init_freq, M_s_sust_freq, M_s_mean_freq)
 end
 
 function current_plan_result(VEC_amp, M_p_model, with_nociceptor, with_projection_neuron)
@@ -81,17 +83,19 @@ function find_current(amps, p_model, u0, i::Int, j::Int, results::CurrentPlanRes
         if !isnothing(sol_n)
             results.nociceptor.M_spiking[i, j] = amps[idx_spiking]
 
-            init_freq, sust_freq, _ = get_firing_pattern(sol_n.t_spikes, spiking_stim.off)
+            mean_freq, init_freq, sust_freq, _ = get_firing_pattern(sol_n.t_spikes, spiking_stim.off)
             results.nociceptor.M_s_init_freq[i, j] = init_freq
             results.nociceptor.M_s_sust_freq[i, j] = sust_freq
+            results.nociceptor.M_s_mean_freq[i, j] = mean_freq
         end
 
         if !isnothing(sol_pn)
             results.projection_neuron.M_spiking[i, j] = amps[idx_spiking]
 
-            init_freq, sust_freq, _ = get_firing_pattern(sol_pn.t_spikes, spiking_stim.off)
+            mean_freq, init_freq, sust_freq, _ = get_firing_pattern(sol_pn.t_spikes, spiking_stim.off)
             results.projection_neuron.M_s_init_freq[i, j] = init_freq
             results.projection_neuron.M_s_sust_freq[i, j] = sust_freq
+            results.projection_neuron.M_s_mean_freq[i, j] = mean_freq
         end
     end
 
