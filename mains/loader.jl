@@ -2,7 +2,7 @@ include("utils.jl")
 
 function main()
 
-    file = "data/DIV0_Lido"
+    file = "data/DIV7"
     f_1D, f_2D, r_1D, r_2D_I, r_2D_freq = load_file(file)
 
     start = 5

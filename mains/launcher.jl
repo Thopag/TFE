@@ -7,17 +7,17 @@ function main()
 
     # -------- Network -------- #
 
-    DIV = "DIV0"
+    DIV = "DIV7"
     with_nociceptor = true
-    with_projection_neuron = false
+    with_projection_neuron = true
 
     # -------- Stimulation -------- #
  
-    duration = 500.0      # ms
+    duration = 2000.0      # ms
     stim_on = 300.0        # ms
-    stim_length = duration- 300.0 #1400.0   # ms
+    stim_length = 1400.0   # ms
 
-    amp = 100.0
+    amp = 105.0
 
     # -------- File name -------- #
 
@@ -63,7 +63,7 @@ function main()
     if launch_simulations
         VEC_p_model = f_1D.VEC_p_model
 
-        #VEC_p_model = [VEC_p_model[2]]
+        VEC_p_model = [VEC_p_model[1]]
         make_simulations(VEC_p_model, u0, duration, f_1D.VEC_label, DIV, with_nociceptor, with_projection_neuron; file_prefix = file)
     end
     if launch_1D

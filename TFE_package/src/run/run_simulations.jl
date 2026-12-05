@@ -21,10 +21,10 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
         n = p_model.nociceptor
         n_current = retrieve_nociceptor_currents(sol_n, p_model)
 
-        mean_freq, init_freq, sust_freq, pattern = get_firing_pattern(t_spikes, p_model.stimulation.off)
+        mean_freq, init_freq, init_3_freq, sust_freq, pattern = get_firing_pattern(t_spikes, p_model.stimulation.off)
         println("DRG neuron init frequency: $(init_freq) - sustained frequency: $(sust_freq) - pattern: $(pattern)")
 
-        voltage = 2
+        voltage = 0
         if voltage != 0
             yticks= [-90, -65, -40, 0, 30]
             ylabel!(plt[voltage], "Voltage (mV)", ylims=(-100,50), yticks=yticks)
@@ -32,15 +32,15 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
             plot!(plt[voltage], t, sol_n.V, color = something(color, :black), label="", linewidth=1.0)
         end
 
-        instant_freq = 1
+        instant_freq = 0
         if instant_freq != 0
-            t_spikes = sol_n.t_spikes
             freqs = instant_freqs(t_spikes)
             ylabel!(plt[instant_freq], "Instant freq (Hz)")
 
             plot!(plt[instant_freq], t_spikes[1:end-1], freqs, color = something(color, :black), label="", marker=:circle, markersize=3, markerstrokecolor = :match, markerstrokewidth = 0.0)
-            # hline!(plt[instant_freq], [init_freq], color = :red, label="f_init")
-            # hline!(plt[instant_freq], [sust_freq], color = :blue, label="f_sust")
+            hline!(plt[instant_freq], [init_freq], color = :red, label="f_init")
+            hline!(plt[instant_freq], [init_3_freq], color = :green, label="f_init_3")
+            hline!(plt[instant_freq], [sust_freq], color = :blue, label="f_sust")
         end
 
         current_space = 0
@@ -56,7 +56,7 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
             add_current_space(plt[current_space], plt[current_space+1], plt[current_space+2], t, VEC_Iion, Iion_colors, Iion_labels)
         end
 
-        current = 3
+        current = 0
         if current != 0
             alpha = 0.6
             ylabel!(plt[current], "I_Na + I_K (µA/cm2)", ylims=(-1.0,70.0))
@@ -75,7 +75,7 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
             plot!(plt[current], t, abs.(n_current.INaV1p8 .+ IK), color = something(color, :cyan), label="", alpha=alpha)
         end
 
-        gate = 4
+        gate = 0
         if gate != 0
             alpha = 0.9
             ylabel!(plt[gate], "Opening K_AHP(-)")
@@ -133,10 +133,10 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
         pn = p_model.projection_neuron
         pn_current = retrieve_projection_neuron_currents(sol_pn, p_model)
         
-        init_freq, sust_freq, pattern = get_firing_pattern(t_spikes, p_model.stimulation.off)
+        mean_freq, init_freq, init_3_freq, sust_freq, pattern = get_firing_pattern(t_spikes, p_model.stimulation.off)
         println("¨Projection neuron init frequency: $(init_freq) - sustained frequency: $(sust_freq) - pattern: $(pattern)")
 
-        voltage = 1
+        voltage = 2
         if voltage != 0
             yticks= [-90, -65, -40, 0, 30]
             ylabel!(plt[voltage], "PrjN Voltage (mV)", ylims=(-100,50), yticks=yticks)
@@ -144,11 +144,15 @@ function plot_simulations(plt, p_model, sol_n, sol_pn, sol_s, i; color = nothing
             plot!(plt[voltage], t, sol_pn.V, color = something(color, :black), label="", linewidth=1.0)
         end
 
-        instant_freq = 0
+        instant_freq = 1
         if instant_freq != 0
             freqs = instant_freqs(t_spikes)
-            ylabel!(plt[instant_freq], "Instant freq")
-            plot!(plt[instant_freq], t_spikes[1:end-1], freqs, color = something(color, :black), label="", marker=:circle, markersize=1.5, markerstrokecolor = :match, markerstrokewidth = 0.0)
+            ylabel!(plt[instant_freq], "Instant freq (Hz)")
+
+            plot!(plt[instant_freq], t_spikes[1:end-1], freqs, color = something(color, :black), label="", marker=:circle, markersize=3, markerstrokecolor = :match, markerstrokewidth = 0.0)
+            hline!(plt[instant_freq], [init_freq], color = :red, label="f_init")
+            hline!(plt[instant_freq], [init_3_freq], color = :green, label="f_init_3")
+            hline!(plt[instant_freq], [sust_freq], color = :blue, label="f_sust")
         end
     end
 
@@ -169,7 +173,7 @@ function make_simulations(VEC_p_model, u0, duration, VEC_label, DIV, with_nocice
     println("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
     println("")
 
-    n_fig = 5
+    n_fig = 2
     size = (400, 175*n_fig)
 
     xlimits = (300.0, duration)
@@ -211,7 +215,7 @@ function make_simulations(VEC_p_model, u0, duration, VEC_label, DIV, with_nocice
         println("----------------------------------------") 
     end
 
-    savefig(plt, "plots/simulation/$(file_prefix).pdf")
+    savefig(plt, "plots/simulation/$(file_prefix).svg")
     return
 end
 

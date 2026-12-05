@@ -111,17 +111,18 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     
     # ----- Fill plots ----- #
 
-    M_first_h    = data.M_first_peak_h
-    M_first_w    = data.M_first_peak_w
-    M_init_freq  = data.M_init_freq
-    M_sust_freq  = data.M_sust_freq
-    M_mean_freq  = data.M_mean_freq
-    M_peak_count = data.M_peak_count
-    M_pattern    = data.M_pattern
+    M_first_h       = data.M_first_peak_h
+    M_first_w       = data.M_first_peak_w
+    M_init_freq     = data.M_init_freq
+    M_init_3_freq   = data.M_init_3_freq
+    M_sust_freq     = data.M_sust_freq
+    M_mean_freq     = data.M_mean_freq
+    M_peak_count    = data.M_peak_count
+    M_pattern       = data.M_pattern
 
     j = 0
     for (i,(VEC_first_h, VEC_first_w, VEC_init_freq, VEC_sust_freq, VEC_mean_freq, VEC_peak_count, VEC_pattern, label)) in 
-                        enumerate(zip(eachcol(M_first_h), eachcol(M_first_w), eachcol(M_init_freq), eachcol(M_sust_freq), eachcol(M_mean_freq), eachcol(M_peak_count), eachcol(M_pattern), VEC_label))
+                        enumerate(zip(eachcol(M_first_h), eachcol(M_first_w), eachcol(M_init_3_freq), eachcol(M_sust_freq), eachcol(M_mean_freq), eachcol(M_peak_count), eachcol(M_pattern), VEC_label))
 
         pattern_color = colors_list[VEC_pattern .+ 1]
 
@@ -151,12 +152,12 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     # savefig(p_init_freqs, "plots/default/$(file_prefix)_init_freq.svg")
     # savefig(p_sust_freqs, "plots/default/$(file_prefix)_sust_freq.svg")
 
-    #savefig(p_peaks, "plots/default/$(file_prefix)_peaks-curve.svg")
-    # savefig(p_both_freqs, "plots/default/$(file_prefix)_all_freqs.svg")
+    # savefig(p_peaks, "plots/default/$(file_prefix)_peaks-curve.svg")
+    savefig(p_both_freqs, "plots/default/$(file_prefix)_all_freqs.svg")
     # savefig(p_height, "plots/default/$(file_prefix)_first_height.svg")
     # savefig(p_width, "plots/default/$(file_prefix)_first_width.svg")
 
-    savefig(p_pattern, "plots/default/$(file_prefix)_pattern.svg")
+    # savefig(p_pattern, "plots/default/$(file_prefix)_pattern.svg")
 
     return
 end
