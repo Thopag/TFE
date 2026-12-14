@@ -34,14 +34,15 @@ end
 function main()
 
     files = [
-            "data/DIV0",
+            # "data/DIV0",
             "data/DIV7",
-            "data/PrjN",
-            "data/DIV0_Nav1p8_2D",
-            "data/DIV7_Nav1p7_2D",
-            "data/DIV7_NaV1p7_amplified",
+            # "data/PrjN",
+            # "data/DIV0_Nav1p8_2D",
             "data/DIV7_Lido",
-            "data/DIV0_Lido"
+            "data/DIV7_NaV1p7_amplified",
+            "data/DIV7_modulation_space",
+            # "data/DIV0_Lido",
+            # "data/DIV0_NaV1.8_inhib"
             ]
 
     for file in files

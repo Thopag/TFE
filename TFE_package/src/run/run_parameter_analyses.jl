@@ -81,6 +81,7 @@ end
 function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_label, file_prefix)
 
     take_idx = 1:length(VEC_label)
+    #take_idx = [1, 3, 5, 7]
     L = length(take_idx)
     VEC_color = palette(:rainbow, L)
 
@@ -95,7 +96,7 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     # p_sust_freqs   = plot(xlabel="Stimulation (pA)", ylabel= "Sust Frequency (Hz)" , xticks=xticks, size=size)
 
     p_peaks      = plot(xlabel="Stimulation (pA)", ylabel= "Peak count (-)" , xticks=xticks, size=size)
-    p_both_freqs = plot(xlabel="Stimulation (pA)", ylabel= "Frequency (Hz)" , xticks=xticks, size=size) #, ylims=(-3.0, 260.0), yticks=0.0:50.0:250.0)
+    p_both_freqs = plot(xlabel="Stimulation (pA)", ylabel= "Frequency (Hz)" , xticks=xticks, size=size) #, ylims=(-3.0, 100.0), yticks=0.0:10.0:100.0)
     p_height     = plot(xlabel="Stimulation (pA)", ylabel= "Height (mV)"    , xticks=xticks, size=size)
     p_width      = plot(xlabel="Stimulation (pA)", ylabel= "Width (ms)"     , xticks=xticks, size=size)
 
@@ -114,6 +115,7 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     M_first_h       = data.M_first_peak_h
     M_first_w       = data.M_first_peak_w
     M_init_freq     = data.M_init_freq
+    M_init_1_freq   = data.M_init_1_freq
     M_init_3_freq   = data.M_init_3_freq
     M_sust_freq     = data.M_sust_freq
     M_mean_freq     = data.M_mean_freq
@@ -121,8 +123,8 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     M_pattern       = data.M_pattern
 
     j = 0
-    for (i,(VEC_first_h, VEC_first_w, VEC_init_freq, VEC_sust_freq, VEC_mean_freq, VEC_peak_count, VEC_pattern, label)) in 
-                        enumerate(zip(eachcol(M_first_h), eachcol(M_first_w), eachcol(M_init_3_freq), eachcol(M_sust_freq), eachcol(M_mean_freq), eachcol(M_peak_count), eachcol(M_pattern), VEC_label))
+    for (i,(VEC_first_h, VEC_first_w, VEC_init_freq, VEC_init_1_freq, VEC_init_3_freq, VEC_sust_freq, VEC_mean_freq, VEC_peak_count, VEC_pattern, label)) in 
+                        enumerate(zip(eachcol(M_first_h), eachcol(M_first_w), eachcol(M_init_freq), eachcol(M_init_1_freq), eachcol(M_init_3_freq), eachcol(M_sust_freq), eachcol(M_mean_freq), eachcol(M_peak_count), eachcol(M_pattern), VEC_label))
 
         pattern_color = colors_list[VEC_pattern .+ 1]
 
@@ -136,9 +138,11 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
             plot!(p_width       , VEC_amp, VEC_first_w    , marker=:circle, markersize=m_size, linealpha=0.6, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
             plot!(p_peaks       , VEC_amp, VEC_peak_count , marker=:circle, markersize=m_size, linealpha=1.0, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
 
-            plot!(p_both_freqs  , VEC_amp, VEC_init_freq  , marker=:circle, markersize=m_size, linealpha=0.8, markeralpha=0.5, label=label, markerstrokewidth = 0.0, color = :darkblue, markercolor = :match, lw=l_thick)
-            plot!(p_both_freqs  , VEC_amp, VEC_sust_freq  , marker=:circle, markersize=m_size, linealpha=0.8, markeralpha=0.5, label=label, markerstrokewidth = 0.0, color = :darkred, markercolor = :match, lw=l_thick)
-            plot!(p_both_freqs  , VEC_amp, VEC_mean_freq  , marker=:circle, markersize=m_size, linealpha=0.7, markeralpha=0.5, label=label, markerstrokewidth = 0.0, color = :black, markercolor = :match, lw=l_thick)
+            # plot!(p_both_freqs  , VEC_amp, VEC_init_freq    , linealpha=0.8, label=label, color = :darkblue, markercolor = :match, lw=l_thick)
+            plot!(p_both_freqs  , VEC_amp, VEC_sust_freq    , linealpha=0.8, label=label, color = :darkred, markercolor = :match, lw=l_thick)
+            plot!(p_both_freqs  , VEC_amp, VEC_init_1_freq  , linealpha=0.7, label=label, color = :purple , markercolor = :match, lw=l_thick)
+            # plot!(p_both_freqs  , VEC_amp, VEC_init_3_freq  , linealpha=0.7, label=label, color = :orange , markercolor = :match, lw=l_thick)
+            plot!(p_both_freqs  , VEC_amp, VEC_mean_freq    , linealpha=0.7, label=label, color = :black, lw=l_thick)
 
             # plot!(p_init_freqs  , VEC_amp, VEC_init_freq  , marker=:circle, markersize=m_size, linealpha=1.0, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
             # plot!(p_sust_freqs  , VEC_amp, VEC_sust_freq  , marker=:circle, markersize=m_size, linealpha=1.0, markeralpha=0.9, label=label, markerstrokewidth = 0.0, color = c)
@@ -157,7 +161,7 @@ function plot_data_analyse(data::AnalyseData, VEC_label, VEC_amp, inter_axe_labe
     # savefig(p_height, "plots/default/$(file_prefix)_first_height.svg")
     # savefig(p_width, "plots/default/$(file_prefix)_first_width.svg")
 
-    # savefig(p_pattern, "plots/default/$(file_prefix)_pattern.svg")
+    savefig(p_pattern, "plots/default/$(file_prefix)_pattern.svg")
 
     return
 end

@@ -3,26 +3,28 @@ include("utils.jl")
 include("1D_parameters.jl")
 include("2D_parameters.jl")
 
+#include("pre_sets/DIV7_modulation_space.jl")
+
 function main()
 
     # -------- Network -------- #
 
     DIV = "DIV7"
     with_nociceptor = true
-    with_projection_neuron = true
+    with_projection_neuron = false
 
     # -------- Stimulation -------- #
  
-    duration = 2000.0      # ms
+    duration = 500.0      # ms
     stim_on = 300.0        # ms
     stim_length = 1400.0   # ms
 
-    amp = 105.0
+    amp = 45.0
 
     # -------- File name -------- #
 
     file = "$(DIV)_default"
-    #file = "data/$(DIV)_Lido"
+    #file = "data/$(DIV)_modulation_space"
 
     # -------- Launching options -------- #
 
@@ -63,7 +65,7 @@ function main()
     if launch_simulations
         VEC_p_model = f_1D.VEC_p_model
 
-        VEC_p_model = [VEC_p_model[1]]
+        #VEC_p_model = [VEC_p_model[1]]
         make_simulations(VEC_p_model, u0, duration, f_1D.VEC_label, DIV, with_nociceptor, with_projection_neuron; file_prefix = file)
     end
     if launch_1D

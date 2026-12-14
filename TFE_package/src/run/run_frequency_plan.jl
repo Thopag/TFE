@@ -21,7 +21,7 @@ function plot_data_frequency_plan(f_2D::File2D, results::FrequencyPlanResults, d
 
     VEC_amp = results.VEC_amp
 
-    take_idx = 1:length(VEC_amp)
+    take_idx = 2:length(VEC_amp)
 
     show_pattern_region = true
     with_lido_traj = false
@@ -38,7 +38,7 @@ function plot_data_frequency_plan(f_2D::File2D, results::FrequencyPlanResults, d
     cmap = cgrad(cs, 25, categorical = true)
     clip_init = :native
     clip_sust = (0.0, 40.0)
-    clip_mean = :native #(0.0, 80.0)
+    clip_mean = (0.0, 80.0)
 
     for (i,amp) in enumerate(VEC_amp)
 
@@ -63,7 +63,6 @@ function plot_data_frequency_plan(f_2D::File2D, results::FrequencyPlanResults, d
             M_masked = replace(M_pattern, -1 => missing)
             plt_pattern = make_heatmap(M_masked, x_values, y_values, x_label, y_label, (0, 3), pattern_palette)
 
-
             # Pattern region
             if show_pattern_region
                 filter_spiking = ifelse.(M_pattern .== 3, true, false)
@@ -78,11 +77,10 @@ function plot_data_frequency_plan(f_2D::File2D, results::FrequencyPlanResults, d
             end
 
             # ---------- save figures ---------- #
-
             savefig(plt_mean_freq, "plots/default/$(file_prefix)_mean_freq_plan_$(amp)pA.svg")
             # savefig(plt_init_freq, "plots/default/$(file_prefix)_init_freq_plan_$(amp)pA.svg")
             # savefig(plt_sust_freq, "plots/default/$(file_prefix)_sust_freq_plan_$(amp)pA.svg")
-            savefig(plt_pattern, "plots/default/$(file_prefix)_pattern_plan_$(amp)pA.svg")
+            # savefig(plt_pattern, "plots/default/$(file_prefix)_pattern_plan_$(amp)pA.svg")
         end
     end
 end
@@ -95,11 +93,11 @@ function plot_frequency_plan(f_2D::File2D, results::FrequencyPlanResults; file_p
         println("(plot_frequency_plan) No nociceptor")
     end
 
-    if !isnothing(results.projection_neuron)
-        plot_data_frequency_plan(f_2D, results, results.projection_neuron, "$(file_prefix)_projection_neuron")
-    else
-        println("(plot_frequency_plan) No projection neuron")
-    end
+    # if !isnothing(results.projection_neuron)
+    #     plot_data_frequency_plan(f_2D, results, results.projection_neuron, "$(file_prefix)_projection_neuron")
+    # else
+    #     println("(plot_frequency_plan) No projection neuron")
+    # end
 
     return
 end
